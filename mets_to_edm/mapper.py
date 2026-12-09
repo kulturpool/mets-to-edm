@@ -15,6 +15,7 @@ from edmlib import (
 )
 from edmlib.edm import EDM_Record, EDM_ProvidedCHO, Lit, Ref
 from lxml.etree import _Element
+from mets_to_edm.structured_data_list import STRUCTURED_DATA_LIST
 
 from .utilities import (
     METS_MODS_NAMESPACES,
@@ -94,6 +95,9 @@ class MetsToEdmMapper:
         "lyr",
     ]
     IGNORE_ROLES = ["his"]
+
+    TYPE_MAP = STRUCTURED_DATA_LIST
+
 
     # @classmethod
     # def get_file_from_logical_div(cls,record: _Element, logical_div: _Element):
@@ -335,12 +339,12 @@ class MetsToEdmMapper:
     @classmethod
     def parse_logical_main_div_type(
         cls, logical_main_div: Optional[_Element] = None
-    ) -> List[Lit]:
-        if logical_main_div is not None and logical_main_div.get("TYPE"):
-            type_from_div = [Lit(value=logical_main_div.get("TYPE"))]
-            return type_from_div
-        else:
-            return []
+    ) -> List[Lit | Ref]:
+        if logical_main_div is not None and (type_str := logical_main_div.get("TYPE")):
+            if type_str in cls.TYPE_MAP and cls.TYPE_MAP[type_str]:
+                return cls.TYPE_MAP[type_str]
+        return []
+
 
     @classmethod
     def get_types(
